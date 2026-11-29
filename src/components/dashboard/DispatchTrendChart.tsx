@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+
 import {
   Area,
   AreaChart,
@@ -9,14 +9,14 @@ import {
   YAxis
 } from
   'recharts';
-import { RANGE_LABELS, dispatchTrends } from '../../data/analytics';
-import type { TrendRange } from '../../types';
+import type { DashboardOverview, DashboardRange } from '../../types';
+import { RANGE_LABELS } from './ranges';
 import { Card, CardHeader } from '../ui/Card';
 import { SegmentedControl } from '../ui/Field';
 import { ChartSkeleton } from '../ui/Skeleton';
 import { fullNumber } from '../../utils/format';
 
-const RANGES: TrendRange[] = ['7d', '30d', '90d', '1y'];
+const RANGES: DashboardRange[] = ['7d', '30d', '90d', '1y'];
 
 function ChartTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
@@ -38,21 +38,29 @@ function ChartTooltip({ active, payload, label }: any) {
 
 }
 
-export function DispatchTrendChart({ loading }: { loading: boolean; }) {
-  const [range, setRange] = useState<TrendRange>('7d');
-  const data = dispatchTrends[range];
+export function DispatchTrendChart({
+  loading,
+  range,
+  onRangeChange,
+  data,
+}: {
+  loading: boolean;
+  range: DashboardRange;
+  onRangeChange: (range: DashboardRange) => void;
+  data: DashboardOverview['trend'];
+}) {
   const total = data.reduce((sum, d) => sum + d.sms + d.email, 0);
 
   return (
     <Card className="flex flex-col">
       <CardHeader
-        title="Dispatch volume trends"
-        description={`${fullNumber(total)} packets delivered across SMS and email in the last ${RANGE_LABELS[range]}.`}
+        title="Delivered messages"
+        description={`${fullNumber(total)} messages delivered by SMS and email in the last ${RANGE_LABELS[range]}.`}
         action={
           <SegmentedControl
             ariaLabel="Trend range"
             value={range}
-            onChange={setRange}
+            onChange={onRangeChange}
             options={RANGES.map((r) => ({ value: r, label: RANGE_LABELS[r] }))} />
 
         } />
@@ -80,6 +88,7 @@ export function DispatchTrendChart({ loading }: { loading: boolean; }) {
                 dy={8} />
 
               <YAxis
+                allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
                 width={44}

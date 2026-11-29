@@ -1,6 +1,8 @@
 import { baseApi } from './baseApi';
 import type {
   ApiResponse,
+  DashboardOverview,
+  DashboardRange,
   MessageListResponse,
   MessageQueueFilter,
   MessageRecord,
@@ -40,6 +42,11 @@ export const messageApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<MessageStats>) => response.data,
       providesTags: [{ type: 'Message', id: 'STATS' }],
     }),
+    getDashboardOverview: builder.query<DashboardOverview, DashboardRange>({
+      query: (range) => ({ url: 'message/dashboard', params: { range } }),
+      transformResponse: (response: ApiResponse<DashboardOverview>) => response.data,
+      providesTags: [{ type: 'Message', id: 'DASHBOARD' }],
+    }),
     reviewMessage: builder.mutation<
       { record: MessageRecord; message?: string },
       { id: string; body: MessageReviewPayload }
@@ -56,6 +63,7 @@ export const messageApi = baseApi.injectEndpoints({
       invalidatesTags: [
         { type: 'Message', id: 'LIST' },
         { type: 'Message', id: 'STATS' },
+        { type: 'Message', id: 'DASHBOARD' },
       ],
     }),
     deleteMessage: builder.mutation<MessageRecord, string>({
@@ -64,6 +72,7 @@ export const messageApi = baseApi.injectEndpoints({
       invalidatesTags: [
         { type: 'Message', id: 'LIST' },
         { type: 'Message', id: 'STATS' },
+        { type: 'Message', id: 'DASHBOARD' },
       ],
     }),
   }),
@@ -72,6 +81,7 @@ export const messageApi = baseApi.injectEndpoints({
 export const {
   useGetMessagesQuery,
   useGetMessageStatsQuery,
+  useGetDashboardOverviewQuery,
   useReviewMessageMutation,
   useDeleteMessageMutation,
 } = messageApi;

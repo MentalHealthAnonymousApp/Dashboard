@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bar,
@@ -15,14 +15,13 @@ import {
   LayersIcon,
   ArrowUpRightIcon,
 } from 'lucide-react';
-import { useAdminStore } from '../../contexts/AdminStore';
 import { TONE_META } from '../../data/topics';
 import { Card, CardHeader } from '../ui/Card';
 import { ChartSkeleton } from '../ui/Skeleton';
 import { DynamicIcon } from '../ui/DynamicIcon';
 import { fullNumber } from '../../utils/format';
 import { cn } from '../../utils/cn';
-import type { ToneKey } from '../../types';
+import type { DashboardOverview, ToneKey } from '../../types';
 
 const TONE_FILL: Record<ToneKey, string> = {
   sky: 'var(--sky-line)',
@@ -47,35 +46,34 @@ function DemandTooltip({ active, payload }: any) {
     <div className="rounded-lg border border-line bg-surface px-3 py-2 shadow-pop">
       <p className="text-[12.5px] font-medium text-ink">{row.title}</p>
       <p className="mt-0.5 text-[12px] text-body">
-        {fullNumber(row.demand)} requests · {row.share}% of demand
+        {fullNumber(row.demand)} messages · {row.share}% of total
       </p>
     </div>
   );
 }
 
-export function TopicDemandChart({ loading }: { loading: boolean }) {
+export function TopicDemandChart({
+  loading,
+  topics,
+}: {
+  loading: boolean;
+  topics: DashboardOverview['topics'];
+}) {
   const navigate = useNavigate();
-  const { topics } = useAdminStore();
   const [viewMode, setViewMode] = useState<'list' | 'chart'>('list');
 
-  const totalDemand = topics.reduce((sum, t) => sum + (t.demand || 0), 0) || 1;
+  const totalDemand = topics.reduce((sum, t) => sum + t.count, 0) || 1;
 
-  const data = [...topics]
-    .sort((a, b) => (b.demand || 0) - (a.demand || 0))
-    .map((t) => {
-      const title = t.topicTitle || t.title || 'Untitled Topic';
-      const demand = t.demand || 0;
-      const share = Math.round((demand / totalDemand) * 100);
-      return {
-        id: t.id,
-        title,
-        demand,
-        tone: (t.tone as ToneKey) || 'sky',
-        icon: t.icon || 'Leaf',
-        shortDescription: t.shortDescription || t.subtitle || '',
-        share,
-      };
-    });
+  // Server returns topics already sorted by message count.
+  const data = topics.map((t) => ({
+    id: t.id,
+    title: t.name || 'Untitled Topic',
+    demand: t.count,
+    tone: (t.tone as ToneKey) || 'sky',
+    icon: t.icon || 'Leaf',
+    shortDescription: t.shortDescription || '',
+    share: Math.round((t.count / totalDemand) * 100),
+  }));
 
   const maxDemand = data.length > 0 ? Math.max(...data.map((d) => d.demand), 1) : 1;
   const chartHeight = Math.max(300, data.length * 44);
@@ -84,7 +82,7 @@ export function TopicDemandChart({ loading }: { loading: boolean }) {
     <Card className="flex flex-col">
       <CardHeader
         title="Topic demand distribution"
-        description="Which packets people reach for when they cannot start the conversation themselves."
+        description="Messages submitted per topic (all time, excluding rejected)."
         action={
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center rounded-full border border-line bg-canvas px-2 py-0.5 text-[11.5px] font-medium text-subtle">
@@ -134,7 +132,7 @@ export function TopicDemandChart({ loading }: { loading: boolean }) {
           </div>
           <p className="mt-2 text-[13.5px] font-medium text-ink">No topics available</p>
           <p className="mt-1 text-xs text-subtle">
-            Create topics in the Topics Builder to begin tracking distribution.
+            Create topics on the Topics page to begin tracking distribution.
           </p>
         </div>
       ) : (
@@ -150,12 +148,12 @@ export function TopicDemandChart({ loading }: { loading: boolean }) {
                   return (
                     <div
                       key={row.id || row.title}
-                      onClick={() => row.id && navigate(`/topics/edit/${row.id}`)}
+                      onClick={() => navigate('/topics')}
                       className={cn(
                         'group relative flex cursor-pointer flex-col gap-1.5 rounded-lg border border-transparent p-2 transition-all duration-150',
                         'hover:border-line hover:bg-canvas/70 hover:shadow-xs'
                       )}
-                      title={`Click to view/edit ${row.title}`}
+                      title={`${fullNumber(row.demand)} messages sent with ${row.title}`}
                     >
                       {/* Topic Title, Tone Icon, and Demand Share */}
                       <div className="flex items-center justify-between gap-2">

@@ -22,7 +22,6 @@ import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
 import { FaqPage } from './pages/FaqPage';
 import { SettingsPage } from './pages/Settings';
-import { PublicResourcePage } from './pages/PublicResourcePage';
 
 interface AppProps {
   /** Initial color mode for the console. Users can still toggle it in the top bar. */
@@ -40,8 +39,6 @@ export function App({ initialTheme = 'light' }: AppProps) {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-              {/* Standalone Public Receiver Website Route */}
-              <Route path="/resource/:slug" element={<PublicResourcePage />} />
 
               {/* Admin Console Protected Routes */}
               <Route element={<ProtectedRoute />}>

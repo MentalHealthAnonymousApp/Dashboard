@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import { useSearchParams } from 'react-router-dom';
 import {
   MessageSquareIcon,
   CheckIcon,
@@ -130,7 +131,13 @@ function StatCard({
 
 export function AllMessagesPage() {
   const table = useTableState(8);
-  const [statusFilter, setStatusFilter] = useState<MessageQueueFilter>('all');
+  const [searchParams] = useSearchParams();
+  const [statusFilter, setStatusFilter] = useState<MessageQueueFilter>(() => {
+    const initial = searchParams.get('status');
+    return initial === 'pending' || initial === 'delivered' || initial === 'failed' || initial === 'rejected'
+      ? initial
+      : 'all';
+  });
   const [channelFilter, setChannelFilter] = useState<MessageChannel | 'all'>('all');
   const searchTerm = useDebouncedValue(table.query.trim());
 

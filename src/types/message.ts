@@ -58,3 +58,34 @@ export interface MessageReviewPayload {
   status: 'approved' | 'rejected';
   rejectionReason?: string;
 }
+
+export type DashboardRange = '7d' | '30d' | '90d' | '1y';
+
+export interface DashboardOverview {
+  range: DashboardRange;
+  rangeStart: string;
+  rangeEnd: string;
+  kpis: {
+    sentInRange: number;
+    sentPreviousRange: number;
+    totalDelivered: number;
+    pending: number;
+    failed: number;
+    /** 0..1, or null when nothing has been attempted yet. */
+    deliverySuccessRate: number | null;
+    totalUsers: number;
+    newUsersInRange: number;
+    revenue: { currency: string; amountMinor: number; purchases: number }[];
+  };
+  status: MessageStats;
+  trend: { label: string; sms: number; email: number }[];
+  topics: {
+    id: string;
+    name: string;
+    slug?: string;
+    tone?: ToneKey;
+    icon?: string;
+    shortDescription?: string;
+    count: number;
+  }[];
+}
