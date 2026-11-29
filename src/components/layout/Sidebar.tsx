@@ -102,7 +102,7 @@ export function MobileNav() {
 
   return (
     <nav
-      className="flex gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-2 lg:hidden"
+      className="relative flex gap-1 overflow-x-auto border-b border-line bg-surface px-3 py-2 lg:hidden"
       aria-label="Primary"
     >
       {NAV.map(({ to, label, icon: Icon, hint }) => (

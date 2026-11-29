@@ -5,6 +5,9 @@ import { Topbar } from './Topbar';
 
 const META: Record<string, { eyebrow: string; title: string }> = {
   '/dashboard': { eyebrow: 'Overview', title: 'Executive dashboard' },
+  '/purchases': { eyebrow: 'Revenue', title: 'Package Purchases' },
+  '/community-posts': { eyebrow: 'Moderation', title: 'Community Posts' },
+  '/resources': { eyebrow: 'Content', title: 'Resource Articles' },
   '/users': { eyebrow: 'Directory', title: 'User Management & Access Control' },
   '/messages': { eyebrow: 'Moderation', title: 'All Messages & Approval Queue' },
   '/reports': { eyebrow: 'Safety', title: 'Incident & Message Reports' },
